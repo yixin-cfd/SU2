@@ -80,6 +80,15 @@ class CIteration {
    */
   virtual ~CIteration(void) = default;
 
+  /*! \brief Access the turbomachinery performance objects after preprocessing. */
+  inline std::shared_ptr<CTurboOutput> GetTurbomachineryPerformance() const {
+    return TurbomachineryPerformance;
+  }
+
+  inline std::shared_ptr<CTurbomachineryStagePerformance> GetTurbomachineryStagePerformance() const {
+    return TurbomachineryStagePerformance;
+  }
+
   /*!
    * \brief Updates the positions and grid velocities for dynamic meshes between physical time steps.
    * \author T. Economon

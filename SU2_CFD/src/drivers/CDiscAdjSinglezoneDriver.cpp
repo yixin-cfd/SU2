@@ -345,6 +345,27 @@ void CDiscAdjSinglezoneDriver::SetObjFunction(){
 
   ObjFunc = 0.0;
 
+  /*--- The regular turbomachinery driver updates mixed-out performance
+   * quantities before writing history.  The discrete-adjoint recording used
+   * to skip that step, which made MachIn_1, flow angles, and loss unavailable
+   * as active custom objectives.  Recompute and load those quantities while
+   * the tape is active so the objective definition exactly matches the
+   * characteristic-line post-processing. ---*/
+
+  if (config->GetBoolTurbomachinery()) {
+    auto* turbo_iteration = dynamic_cast<CFluidIteration*>(direct_iteration);
+    if (turbo_iteration == nullptr) {
+      SU2_MPI::Error("A turbomachinery discrete-adjoint case requires a fluid iteration.", CURRENT_FUNCTION);
+    }
+    turbo_iteration->ComputeTurboPerformance(solver_container, geometry_container, config_container,
+                                              config->GetInnerIter());
+    direct_output->SetHistoryOutput(
+        geometry_container, solver_container, config_container,
+        direct_iteration->GetTurbomachineryStagePerformance(),
+        direct_iteration->GetTurbomachineryPerformance(), ZONE_0,
+        config->GetTimeIter(), config->GetOuterIter(), config->GetInnerIter(), INST_0);
+  }
+
   /*--- Specific scalar objective functions ---*/
 
   switch (config->GetKind_Solver()) {
